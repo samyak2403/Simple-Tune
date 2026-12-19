@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.LibraryAddCheck
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.rounded.SlowMotionVideo
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -233,11 +235,7 @@ fun PlayerMenu(
     LaunchedEffect(sleepTimerEnabled) {
         if (sleepTimerEnabled) {
             while (isActive) {
-                sleepTimerTimeLeft = if (playerConnection.service.sleepTimer.pauseWhenSongEnd) {
-                    playerConnection.player.duration - playerConnection.player.currentPosition
-                } else {
-                    playerConnection.service.sleepTimer.triggerTime - System.currentTimeMillis()
-                }
+                sleepTimerTimeLeft = playerConnection.service.sleepTimer.remainingTimeMillis()
                 delay(1000L)
             }
         }
@@ -247,138 +245,9 @@ fun PlayerMenu(
         mutableStateOf(false)
     }
 
-    var sleepTimerValue by remember {
-        mutableFloatStateOf(30f)
-    }
-
     if (showSleepTimerDialog) {
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            onDismissRequest = { showSleepTimerDialog = false },
-            icon = { Icon(imageVector = Icons.Rounded.Timer, contentDescription = null) },
-            title = { Text(stringResource(R.string.sleep_timer)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showSleepTimerDialog = false
-                        playerConnection.service.sleepTimer.start(sleepTimerValue.roundToInt())
-                    }
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showSleepTimerDialog = false }
-                ) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
-            text = {
-                val focusRequester = remember {
-                    FocusRequester()
-                }
-
-                var showDialog by remember {
-                    mutableStateOf(false)
-                }
-
-                LaunchedEffect(showDialog) {
-                    if (showDialog) {
-                        delay(300)
-                        focusRequester.requestFocus()
-                    }
-                }
-
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val pluralString = pluralStringResource(
-                        R.plurals.minute,
-                        sleepTimerValue.roundToInt(),
-                        sleepTimerValue.roundToInt()
-                    )
-
-                    val endTime = System.currentTimeMillis() + (sleepTimerValue.roundToInt() * 60 * 1000).toLong()
-                    val calendarNow = Calendar.getInstance()
-                    val calendarEnd = Calendar.getInstance().apply { timeInMillis = endTime }
-
-                    // show date if it will span to next day
-                    val endTimeString =
-                        if (calendarNow.get(Calendar.DAY_OF_YEAR) == calendarEnd.get(Calendar.DAY_OF_YEAR) &&
-                            calendarNow.get(Calendar.YEAR) == calendarEnd.get(Calendar.YEAR)
-                        ) {
-                            SimpleDateFormat.getTimeInstance(SimpleDateFormat.SHORT, Locale.getDefault())
-                                .format(Date(endTime))
-                        } else {
-                            SimpleDateFormat.getDateTimeInstance(
-                                SimpleDateFormat.SHORT,
-                                SimpleDateFormat.SHORT,
-                                Locale.getDefault()
-                            ).format(Date(endTime))
-                        }
-
-                    Text(
-                        text = "$pluralString\n$endTimeString",
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .padding(vertical = 8.dp)
-                            .clickable {
-                                showDialog = true
-                            }
-                    )
-
-                    // manual input
-                    if (showDialog) {
-                        val initialText = TextFieldValue(
-                            text = sleepTimerValue.roundToInt().toString(),
-                            selection = TextRange(0, sleepTimerValue.roundToInt().toString().length),
-                        )
-
-                        val (textFieldValue, onTextFieldValueChange) = remember {
-                            mutableStateOf(initialText)
-                        }
-
-                        TextField(
-                            value = textFieldValue,
-                            onValueChange = onTextFieldValueChange,
-                            placeholder = { pluralString },
-                            singleLine = true,
-                            leadingIcon = { Icon(Icons.Rounded.MoreTime, null) },
-                            colors = OutlinedTextFieldDefaults.colors(),
-                            keyboardOptions = KeyboardOptions(
-                                imeAction = ImeAction.Done,
-                                keyboardType = KeyboardType.Number
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    val text = textFieldValue.text.toFloatOrNull()
-                                    if (text != null) {
-                                        sleepTimerValue = textFieldValue.text.toFloatOrNull() ?: sleepTimerValue
-                                    }
-                                }
-                            ),
-                            modifier = Modifier
-                                .weight(weight = 1f, fill = false)
-                                .focusRequester(focusRequester)
-                        )
-                    }
-
-                    Slider(
-                        value = sleepTimerValue,
-                        onValueChange = { sleepTimerValue = it },
-                        valueRange = 5f..120f
-                    )
-
-                    OutlinedButton(
-                        onClick = {
-                            showSleepTimerDialog = false
-                            playerConnection.service.sleepTimer.start(-1)
-                        }
-                    ) {
-                        Text(stringResource(R.string.end_of_song))
-                    }
-                }
-            }
+        SleepTimerDialog(
+            onDismiss = { showSleepTimerDialog = false }
         )
     }
 
@@ -530,8 +399,7 @@ fun PlayerMenu(
             sleepTimerTimeLeft = sleepTimerTimeLeft,
             enabled = sleepTimerEnabled
         ) {
-            if (sleepTimerEnabled) playerConnection.service.sleepTimer.clear()
-            else showSleepTimerDialog = true
+            showSleepTimerDialog = true
         }
         GridMenuItem(
             icon = Icons.Rounded.Tune,
@@ -540,6 +408,192 @@ fun PlayerMenu(
             showPitchTempoDialog = true
         }
     }
+}
+
+@Composable
+fun SleepTimerDialog(
+    onDismiss: () -> Unit,
+) {
+    val playerConnection = LocalPlayerConnection.current ?: return
+    val sleepTimer = playerConnection.service.sleepTimer
+    val presets = remember { listOf(15, 30, 45, 60) }
+
+    var sleepTimerValue by remember { mutableFloatStateOf(30f) }
+    var showCustomInput by remember { mutableStateOf(false) }
+    var textFieldValue by remember {
+        mutableStateOf(
+            TextFieldValue(
+                text = "30",
+                selection = TextRange(0, 2),
+            )
+        )
+    }
+
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(showCustomInput) {
+        if (showCustomInput) {
+            delay(300)
+            focusRequester.requestFocus()
+        }
+    }
+
+    val selectedMinutes = (if (showCustomInput) {
+        textFieldValue.text.toIntOrNull()?.coerceIn(1, 600)
+    } else null) ?: sleepTimerValue.roundToInt().coerceIn(1, 600)
+
+    AlertDialog(
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        onDismissRequest = onDismiss,
+        icon = { Icon(imageVector = Icons.Rounded.Timer, contentDescription = null) },
+        title = { Text(stringResource(R.string.sleep_timer)) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onDismiss()
+                    sleepTimer.start(selectedMinutes)
+                }
+            ) {
+                Text(stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    presets.forEach { preset ->
+                        FilterChip(
+                            selected = selectedMinutes == preset,
+                            onClick = {
+                                sleepTimerValue = preset.toFloat()
+                                val text = preset.toString()
+                                textFieldValue = TextFieldValue(text, TextRange(text.length))
+                            },
+                            label = {
+                                Text(stringResource(R.string.sleep_timer_minutes_short, preset))
+                            }
+                        )
+                    }
+                }
+
+                val pluralString = pluralStringResource(
+                    R.plurals.minute,
+                    selectedMinutes,
+                    selectedMinutes
+                )
+                val endTime = System.currentTimeMillis() + selectedMinutes * 60_000L
+                val calendarNow = Calendar.getInstance()
+                val calendarEnd = Calendar.getInstance().apply { timeInMillis = endTime }
+                val endTimeString =
+                    if (calendarNow.get(Calendar.DAY_OF_YEAR) == calendarEnd.get(Calendar.DAY_OF_YEAR) &&
+                        calendarNow.get(Calendar.YEAR) == calendarEnd.get(Calendar.YEAR)
+                    ) {
+                        SimpleDateFormat.getTimeInstance(SimpleDateFormat.SHORT, Locale.getDefault())
+                            .format(Date(endTime))
+                    } else {
+                        SimpleDateFormat.getDateTimeInstance(
+                            SimpleDateFormat.SHORT,
+                            SimpleDateFormat.SHORT,
+                            Locale.getDefault()
+                        ).format(Date(endTime))
+                    }
+
+                Text(
+                    text = "$pluralString\n$endTimeString",
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(vertical = 8.dp)
+                        .clickable {
+                            val currentText = selectedMinutes.toString()
+                            textFieldValue = TextFieldValue(
+                                text = currentText,
+                                selection = TextRange(0, currentText.length)
+                            )
+                            showCustomInput = !showCustomInput
+                        }
+                )
+
+                if (showCustomInput) {
+                    TextField(
+                        value = textFieldValue,
+                        onValueChange = { updated ->
+                            val filtered = updated.text.filter { it.isDigit() }.take(3)
+                            textFieldValue = updated.copy(text = filtered)
+                            filtered.toIntOrNull()?.coerceIn(1, 600)?.let {
+                                sleepTimerValue = it.toFloat()
+                            }
+                        },
+                        placeholder = { Text(pluralString) },
+                        singleLine = true,
+                        leadingIcon = { Icon(Icons.Rounded.MoreTime, null) },
+                        colors = OutlinedTextFieldDefaults.colors(),
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Done,
+                            keyboardType = KeyboardType.Number
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                onDismiss()
+                                sleepTimer.start(selectedMinutes)
+                            }
+                        ),
+                        modifier = Modifier
+                            .padding(bottom = 8.dp)
+                            .focusRequester(focusRequester)
+                    )
+                }
+
+                Slider(
+                    value = sleepTimerValue.coerceIn(5f, 120f),
+                    onValueChange = { value ->
+                        sleepTimerValue = value
+                        val text = value.roundToInt().toString()
+                        textFieldValue = TextFieldValue(text, TextRange(text.length))
+                    },
+                    valueRange = 5f..120f
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            onDismiss()
+                            sleepTimer.start(-1)
+                        }
+                    ) {
+                        Text(stringResource(R.string.end_of_song))
+                    }
+
+                    if (sleepTimer.isActive) {
+                        OutlinedButton(
+                            onClick = {
+                                onDismiss()
+                                sleepTimer.clear()
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Bedtime,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .padding(end = 6.dp)
+                                    .size(18.dp)
+                            )
+                            Text(stringResource(R.string.sleep_timer_off))
+                        }
+                    }
+                }
+            }
+        }
+    )
 }
 
 @Composable

@@ -18,6 +18,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +48,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -57,6 +59,7 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Slider
@@ -87,6 +90,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -123,6 +127,7 @@ import com.samyak.simpletube.ui.component.PlayerSliderTrack
 import com.samyak.simpletube.ui.component.ResizableIconButton
 import com.samyak.simpletube.ui.component.rememberBottomSheetState
 import com.samyak.simpletube.ui.menu.PlayerMenu
+import com.samyak.simpletube.ui.menu.SleepTimerDialog
 import com.samyak.simpletube.ui.screens.settings.DarkMode
 import com.samyak.simpletube.ui.screens.settings.PlayerBackgroundStyle
 import com.samyak.simpletube.ui.theme.extractGradientColors
@@ -270,6 +275,28 @@ fun BottomSheetPlayer(
         }
     }
 
+    val sleepTimer = playerConnection.service.sleepTimer
+    val sleepTimerEnabled = remember(sleepTimer.triggerTime, sleepTimer.pauseWhenSongEnd) {
+        sleepTimer.isActive
+    }
+    var sleepTimerTimeLeft by remember { mutableLongStateOf(0L) }
+    var showSleepTimerDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(sleepTimerEnabled, state.isExpanded) {
+        if (sleepTimerEnabled && state.isExpanded) {
+            while (isActive) {
+                sleepTimerTimeLeft = sleepTimer.remainingTimeMillis()
+                delay(1000L)
+            }
+        }
+    }
+
+    if (showSleepTimerDialog) {
+        SleepTimerDialog(
+            onDismiss = { showSleepTimerDialog = false }
+        )
+    }
+
     val queueSheetState = rememberBottomSheetState(
         dismissedBound = QueuePeekHeight + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
         expandedBound = state.expandedBound,
@@ -297,6 +324,39 @@ fun BottomSheetPlayer(
     ) {
         val actionButtons: @Composable RowScope.() -> Unit = {
             Spacer(modifier = Modifier.width(10.dp))
+
+            Box(
+                modifier = Modifier
+                    .offset(y = 5.dp)
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(
+                        if (sleepTimerEnabled) MaterialTheme.colorScheme.primary
+                        else onBackgroundColor.copy(alpha = 0.14f)
+                    )
+                    .combinedClickable(
+                        onClick = { showSleepTimerDialog = true },
+                        onLongClick = {
+                            if (sleepTimerEnabled) {
+                                sleepTimer.clear()
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            } else {
+                                showSleepTimerDialog = true
+                            }
+                        },
+                    )
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Bedtime,
+                    contentDescription = stringResource(R.string.sleep_timer),
+                    tint = if (sleepTimerEnabled) MaterialTheme.colorScheme.onPrimary else onBackgroundColor,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(20.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(7.dp))
 
             Box(
                 modifier = Modifier
@@ -466,6 +526,35 @@ fun BottomSheetPlayer(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+
+                if (sleepTimerEnabled) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(onBackgroundColor.copy(alpha = 0.14f))
+                            .clickable { showSleepTimerDialog = true }
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Bedtime,
+                            contentDescription = null,
+                            tint = onBackgroundColor,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = if (sleepTimer.pauseWhenSongEnd) {
+                                stringResource(R.string.end_of_song)
+                            } else {
+                                makeTimeString(sleepTimerTimeLeft)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = onBackgroundColor,
+                            maxLines = 1,
+                        )
+                    }
+                }
 
                 Text(
                     text = if (duration != C.TIME_UNSET) makeTimeString(duration) else "",
