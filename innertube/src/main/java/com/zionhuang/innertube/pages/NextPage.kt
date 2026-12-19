@@ -41,7 +41,9 @@ object NextPage {
                 )
             },
             duration = renderer.lengthText?.runs?.firstOrNull()?.text?.parseTime() ?: return null,
-            thumbnail = renderer.thumbnail.thumbnails.lastOrNull()?.url ?: return null,
+            thumbnail = renderer.thumbnail.thumbnails.maxByOrNull { (it.width ?: 0) * (it.height ?: 0) }?.url
+                ?: renderer.thumbnail.thumbnails.lastOrNull()?.url
+                ?: return null,
             explicit = renderer.badges?.find {
                 it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
             } != null

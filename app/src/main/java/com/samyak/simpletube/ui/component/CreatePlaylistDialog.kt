@@ -1,15 +1,14 @@
 package com.samyak.simpletube.ui.component
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -69,9 +69,12 @@ fun CreatePlaylistDialog(
         extraContent = {
             if (allowSyncing && context.isUserLoggedIn()) {
                 Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(vertical = 16.dp, horizontal = 40.dp)
                 ) {
-                    Column() {
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text(
                             text = stringResource(R.string.create_sync_playlist),
                             style = MaterialTheme.typography.titleLarge,
@@ -80,20 +83,13 @@ fun CreatePlaylistDialog(
                         Text(
                             text = stringResource(R.string.create_sync_playlist_description),
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.fillMaxWidth(0.7f)
                         )
                     }
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        Switch(
-                            checked = syncedPlaylist,
-                            onCheckedChange = {
-                                syncedPlaylist = !syncedPlaylist
-                            },
-                        )
-                    }
+                    Spacer(Modifier.width(12.dp))
+                    AppleSwitch(
+                        checked = syncedPlaylist,
+                        onCheckedChange = { syncedPlaylist = it },
+                    )
                 }
             }
         }

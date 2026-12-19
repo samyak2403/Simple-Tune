@@ -38,7 +38,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -76,6 +75,7 @@ import com.samyak.simpletube.constants.ScannerSensitivityKey
 import com.samyak.simpletube.constants.ScannerStrictExtKey
 import com.samyak.simpletube.constants.ThumbnailCornerRadius
 import com.samyak.simpletube.ui.component.ActionPromptDialog
+import com.samyak.simpletube.ui.component.AppleSwitch
 import com.samyak.simpletube.ui.component.EnumListPreference
 import com.samyak.simpletube.ui.component.IconButton
 import com.samyak.simpletube.ui.component.InfoLabel
@@ -188,7 +188,7 @@ fun LocalPlayerSettings(
                 titleBar = {
                     Text(
                         text = stringResource(
-                            if (showAddFolderDialog as Boolean) R.string.scan_paths_incl
+                            if (showAddFolderDialog == true) R.string.scan_paths_incl
                             else R.string.scan_paths_excl
                         ),
                         style = MaterialTheme.typography.titleLarge,
@@ -199,12 +199,11 @@ fun LocalPlayerSettings(
                         modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        Switch(
-                            checked = showAddFolderDialog!!,
-                            onCheckedChange = {
-                                showAddFolderDialog = !showAddFolderDialog!!
-                                tempScanPaths =
-                                    if (showAddFolderDialog == true) scanPaths else excludedScanPaths
+                        AppleSwitch(
+                            checked = showAddFolderDialog == true,
+                            onCheckedChange = { include ->
+                                showAddFolderDialog = include
+                                tempScanPaths = if (include) scanPaths else excludedScanPaths
                             },
                         )
                     }

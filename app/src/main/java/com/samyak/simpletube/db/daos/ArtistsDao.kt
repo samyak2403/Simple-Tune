@@ -18,7 +18,6 @@ import com.samyak.simpletube.db.entities.ArtistEntity
 import com.samyak.simpletube.db.entities.Song
 import com.samyak.simpletube.db.entities.SongArtistMap
 import com.samyak.simpletube.extensions.reversed
-import com.samyak.simpletube.ui.utils.resize
 import com.zionhuang.innertube.pages.ArtistPage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -188,7 +187,7 @@ interface ArtistsDao {
         update(
             artist.copy(
                 name = artistPage.artist.title,
-                thumbnailUrl = artistPage.artist.thumbnail?.resize(544, 544),
+                thumbnailUrl = artistPage.artist.thumbnail,
                 lastUpdateTime = LocalDateTime.now()
             )
         )

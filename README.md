@@ -76,11 +76,6 @@ SimpleTube is a supercharged fork of [InnerTune](https://github.com/z-huang/Inne
 
 ## FAQ
 
-### Q: How to scrobble music to LastFM, LibreFM, ListenBrainz or GNU FM?
-
-Use other music scrobbler apps. I
-recommend [Pano Scrobbler](https://play.google.com/store/apps/details?id=com.arn.scrobble).
-
 ### Q: Why SimpleTune isn't showing in Android Auto?
 
 1. Go to Android Auto's settings and tap multiple times on the version in the bottom to enable
