@@ -1,0 +1,4 @@
+- Added Apple-style toggle switches across settings and dialogs
+- Fixed low-resolution artist banner loading
+- Added sleep timer playback screen controls, live countdown badge, and 15/30/45/60m presets (#28)
+- Fixed auto-made playlists loading: Liked songs, New Podcast Episodes, and Episodes for later (#5)

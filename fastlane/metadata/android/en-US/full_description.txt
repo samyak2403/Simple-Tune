@@ -1,0 +1,11 @@
+SimpleTune is a Material 3 YouTube Music client and local music player for Android, forked from InnerTune.
+
+Features:
+- Play, search, and save songs, videos, albums, and playlists from YouTube Music
+- Offline song downloading and background playback without ads
+- Integrated library screen design with multiple queues
+- YouTube Music account login and full synchronization of songs, subscriptions, playlists, and albums
+- Local audio file playback alongside YouTube Music tracks with TagLib metadata extraction
+- Synchronized lyrics (LRC format, multi-line support, LRCLIB and KuGou)
+- Audio normalization, tempo/pitch adjustment, skip silence, and sleep timer with presets
+- Android Auto support and Material You dynamic theming
