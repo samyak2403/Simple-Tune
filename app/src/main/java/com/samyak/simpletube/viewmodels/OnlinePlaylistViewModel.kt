@@ -26,18 +26,28 @@ class OnlinePlaylistViewModel @Inject constructor(
 
     val playlist = MutableStateFlow<PlaylistItem?>(null)
     val playlistSongs = MutableStateFlow<List<SongItem>>(emptyList())
+    val isLoading = MutableStateFlow(true)
+    val hasError = MutableStateFlow(false)
     val dbPlaylist = database.playlistByBrowseId(playlistId)
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     init {
+        load()
+    }
+
+    fun load() {
+        isLoading.value = true
+        hasError.value = false
         viewModelScope.launch(Dispatchers.IO) {
             YouTube.playlist(playlistId).completed()
                 .onSuccess { playlistPage ->
                     playlist.value = playlistPage.playlist
                     playlistSongs.value = playlistPage.songs
                 }.onFailure {
+                    hasError.value = true
                     reportException(it)
                 }
+            isLoading.value = false
         }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
@@ -96,6 +98,7 @@ import com.samyak.simpletube.playback.ExoDownloadService
 import com.samyak.simpletube.playback.queues.ListQueue
 import com.samyak.simpletube.ui.component.AutoResizeText
 import com.samyak.simpletube.ui.component.DefaultDialog
+import com.samyak.simpletube.ui.component.EmptyPlaceholder
 import com.samyak.simpletube.ui.component.FontSizeRange
 import com.samyak.simpletube.ui.component.IconButton
 import com.samyak.simpletube.ui.component.LocalMenuState
@@ -131,6 +134,8 @@ fun OnlinePlaylistScreen(
 
     val playlist by viewModel.playlist.collectAsState()
     val songs by viewModel.playlistSongs.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val hasError by viewModel.hasError.collectAsState()
     val mutableSongs = remember { mutableStateListOf<SongItem>() }
 
     // multiselect
@@ -440,7 +445,7 @@ fun OnlinePlaylistScreen(
                                         onClick = {
                                             playerConnection.playQueue(
                                                 ListQueue(
-                                                    playlistId = playlist.playEndpoint!!.playlistId,
+                                                    playlistId = playEndpoint.playlistId ?: playlist.id,
                                                     title = playlist.title,
                                                     items = songs.map { it.toMediaMetadata() },
                                                 )
@@ -464,7 +469,7 @@ fun OnlinePlaylistScreen(
                                         onClick = {
                                             playerConnection.playQueue(
                                                 ListQueue(
-                                                    playlistId = playlist.playEndpoint!!.playlistId,
+                                                    playlistId = playlist.playEndpoint?.playlistId ?: playlist.id,
                                                     title = playlist.title,
                                                     items = songs.map { it.toMediaMetadata() },
                                                     startShuffled = true,
@@ -589,6 +594,37 @@ fun OnlinePlaylistScreen(
                             },
                             snackbarHostState = snackbarHostState
                         )
+                    }
+
+                    if (!isLoading && songs.isEmpty()) {
+                        item {
+                            EmptyPlaceholder(
+                                icon = Icons.Rounded.MusicNote,
+                                text = stringResource(R.string.playlist_is_empty),
+                                modifier = Modifier.fillParentMaxHeight(0.6f)
+                            )
+                        }
+                    }
+                } else if (hasError) {
+                    item {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillParentMaxHeight(0.8f)
+                                .padding(24.dp)
+                        ) {
+                            EmptyPlaceholder(
+                                icon = Icons.Rounded.MusicNote,
+                                text = stringResource(R.string.error_unknown),
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Button(onClick = viewModel::load) {
+                                Text(stringResource(R.string.retry))
+                            }
+                        }
                     }
                 } else {
                     item {

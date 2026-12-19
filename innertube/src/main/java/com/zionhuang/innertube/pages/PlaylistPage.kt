@@ -2,7 +2,9 @@ package com.zionhuang.innertube.pages
 
 import com.zionhuang.innertube.models.Album
 import com.zionhuang.innertube.models.Artist
+import com.zionhuang.innertube.models.MusicMultiRowListItemRenderer
 import com.zionhuang.innertube.models.MusicResponsiveListItemRenderer
+import com.zionhuang.innertube.models.MusicShelfRenderer
 import com.zionhuang.innertube.models.PlaylistItem
 import com.zionhuang.innertube.models.SongItem
 import com.zionhuang.innertube.models.oddElements
@@ -15,9 +17,19 @@ data class PlaylistPage(
     val continuation: String?,
 ) {
     companion object {
+        fun fromShelfContent(content: MusicShelfRenderer.Content): SongItem? {
+            return content.musicResponsiveListItemRenderer?.let(::fromMusicResponsiveListItemRenderer)
+                ?: content.musicMultiRowListItemRenderer?.let(::fromMusicMultiRowListItemRenderer)
+        }
+
         fun fromMusicResponsiveListItemRenderer(renderer: MusicResponsiveListItemRenderer): SongItem? {
+            val videoId = renderer.playlistItemData?.videoId
+                ?: renderer.overlay?.musicItemThumbnailOverlayRenderer?.content
+                    ?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint?.videoId
+                ?: renderer.navigationEndpoint?.watchEndpoint?.videoId
+                ?: return null
             return SongItem(
-                id = renderer.playlistItemData?.videoId ?: return null,
+                id = videoId,
                 title = renderer.flexColumns.firstOrNull()
                     ?.musicResponsiveListItemFlexColumnRenderer?.text
                     ?.runs?.firstOrNull()?.text ?: return null,
@@ -39,7 +51,29 @@ data class PlaylistPage(
                     it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
                 } != null,
                 endpoint = renderer.overlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint,
-                setVideoId = renderer.playlistItemData.playlistSetVideoId ?: return null
+                setVideoId = renderer.playlistItemData?.playlistSetVideoId
+            )
+        }
+
+        fun fromMusicMultiRowListItemRenderer(renderer: MusicMultiRowListItemRenderer): SongItem? {
+            val watchEndpoint = renderer.onTap?.watchEndpoint
+                ?: renderer.overlay?.musicItemThumbnailOverlayRenderer?.content
+                    ?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint
+            val videoId = watchEndpoint?.videoId ?: return null
+            return SongItem(
+                id = videoId,
+                title = renderer.title?.runs?.firstOrNull()?.text ?: return null,
+                artists = renderer.secondTitle?.runs?.firstOrNull()?.let {
+                    listOf(
+                        Artist(
+                            name = it.text,
+                            id = it.navigationEndpoint?.browseEndpoint?.browseId,
+                        )
+                    )
+                }.orEmpty(),
+                duration = renderer.subtitle?.runs?.lastOrNull()?.text?.parseTime(),
+                thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
+                endpoint = watchEndpoint,
             )
         }
     }
