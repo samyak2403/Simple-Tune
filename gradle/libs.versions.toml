@@ -10,10 +10,18 @@ room = "2.6.1"
 hilt = "2.55"
 ktor = "3.1.1"
 ksp = "2.1.0-1.0.29"
-taglib = "1.0.0"
+android-minSdk = "23"
+android-compileSdk = "35"
+android-buildToolsVersion = "35.0.0"
+android-ndkVersion = "28.2.13676358"
+lib-version = "1.0.0"
+rules = "1.6.1"
+runner = "1.6.2"
 
 [libraries]
 annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
+androidx-rules = { module = "androidx.test:rules", version.ref = "rules" }
+androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 error-prone-core = { module = "com.google.errorprone:error_prone_core", version = "2.36.0" }
 guava = { group = "com.google.guava", name = "guava", version = "33.4.0-android" }
 coroutines-guava = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version = "1.10.1" }
@@ -73,11 +81,12 @@ junit = { group = "junit", name = "junit", version = "4.13.2" }
 
 timber = { group = "com.jakewharton.timber", name = "timber", version = "5.0.1" }
 
-taglib = { module = "com.github.Kyant0:taglib", version.ref = "taglib" }
-
 newpipe-extractor = { group = "com.github.TeamNewPipe", name = "NewPipeExtractor", version = "v0.26.5" }
 
 [plugins]
+android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
+android-library = { id = "com.android.library", version.ref = "androidGradlePlugin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

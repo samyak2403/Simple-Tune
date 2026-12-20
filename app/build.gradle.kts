@@ -17,8 +17,8 @@ android {
         applicationId = "com.samyak.simpletube"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.2.2.4"
+        versionCode = 9
+        versionName = "0.2.2.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -198,10 +198,5 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.serialization.json)
 
-    /*
-    "JitPack builds are broken with the latest CMake version.
-    Please download the [aar](https://github.com/Kyant0/taglib/releases) manually but not use maven."
-     */
-//    implementation(libs.taglib)
-    implementation(files("../prebuilt/taglib_1.0.0.aar")) // prebuilt
+    implementation(project(":taglib"))
 }
