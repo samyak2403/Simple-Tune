@@ -140,6 +140,14 @@ android {
     }
 }
 
+tasks.withType<JavaCompile>().configureEach {
+    if (name.startsWith("hiltJavaCompile")) {
+        javaCompiler.set(javaToolchains.compilerFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        })
+    }
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
