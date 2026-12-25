@@ -18,7 +18,7 @@ data class PlaylistEntity(
     @PrimaryKey val id: String = generatePlaylistId(),
     val name: String,
     val browseId: String? = null,
-    @ColumnInfo(name = "isEditable", defaultValue = true.toString())
+    @ColumnInfo(name = "isEditable", defaultValue = "true")
     val isEditable: Boolean = true,
     val bookmarkedAt: LocalDateTime? = null,
     val thumbnailUrl: String? = null,
@@ -26,14 +26,14 @@ data class PlaylistEntity(
     val playEndpointParams: String? = null,
     val shuffleEndpointParams: String? = null,
     val radioEndpointParams: String? = null,
-    @ColumnInfo(name = "isLocal", defaultValue = false.toString())
+    @ColumnInfo(name = "isLocal", defaultValue = "false")
     val isLocal: Boolean = false,
 ) {
     companion object {
         const val LIKED_PLAYLIST_ID = "LP_LIKED"
         const val DOWNLOADED_PLAYLIST_ID = "LP_DOWNLOADED"
 
-        fun generatePlaylistId() = "LP" + RandomStringUtils.random(8, true, false)
+        fun generatePlaylistId() = "LP" + RandomStringUtils.insecure().next(8, true, false)
     }
 
     val isLocalPlaylist: Boolean

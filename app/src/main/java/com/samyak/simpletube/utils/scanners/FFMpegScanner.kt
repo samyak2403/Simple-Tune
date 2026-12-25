@@ -134,7 +134,7 @@ class FFMpegScanner(context: Context) : MetadataScanner {
         }
 
         val duration: Long = try {
-            (parseLong(rawDuration?.trim()) / toSeconds).roundToLong() // just let it crash
+            rawDuration?.trim()?.let { (parseLong(it) / toSeconds).roundToLong() } ?: -1L
         } catch (e: Exception) {
 //            e.printStackTrace()
             -1L

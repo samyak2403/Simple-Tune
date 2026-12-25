@@ -25,7 +25,7 @@ data class AlbumEntity(
     val duration: Int,
     val lastUpdateTime: LocalDateTime = LocalDateTime.now(),
     val bookmarkedAt: LocalDateTime? = null,
-    @ColumnInfo(name = "isLocal", defaultValue = false.toString())
+    @ColumnInfo(name = "isLocal", defaultValue = "false")
     val isLocal: Boolean = false
 ) {
     val isLocalAlbum: Boolean
@@ -44,6 +44,6 @@ data class AlbumEntity(
     }
 
     companion object {
-        fun generateAlbumId() = "LA" + RandomStringUtils.random(8, true, false)
+        fun generateAlbumId() = "LA" + RandomStringUtils.insecure().next(8, true, false)
     }
 }

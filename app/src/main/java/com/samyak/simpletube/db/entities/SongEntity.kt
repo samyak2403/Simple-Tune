@@ -38,7 +38,7 @@ data class SongEntity(
     val likedDate: LocalDateTime? = null,
     val totalPlayTime: Long = 0, // in milliseconds
     val inLibrary: LocalDateTime? = null, // doubles as "date added"
-    @ColumnInfo(name = "isLocal", defaultValue = false.toString())
+    @ColumnInfo(name = "isLocal", defaultValue = "false")
     val isLocal: Boolean = false,
     val localPath: String?,
     val dateDownload: LocalDateTime? = null, // doubles as "isDownloaded"
@@ -99,6 +99,6 @@ data class SongEntity(
     fun getDateModifiedLong(): Long? = dateModified?.toEpochSecond(ZoneOffset.UTC)
 
     companion object {
-        fun generateSongId() = "LA" + RandomStringUtils.random(8, true, false)
+        fun generateSongId() = "LA" + RandomStringUtils.insecure().next(8, true, false)
     }
 }

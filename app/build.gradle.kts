@@ -3,8 +3,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    id("com.android.application")
-    kotlin("android")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.compose.compiler)
@@ -12,14 +12,14 @@ plugins {
 
 android {
     namespace = "com.samyak.simpletube"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.samyak.simpletube"
         minSdk = 26
-        targetSdk = 36
-        versionCode = 11
-        versionName = "0.2.4"
+        targetSdk = 37
+        versionCode = 12
+        versionName = "1.2.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -85,16 +85,6 @@ android {
         }
     }
 
-    applicationVariants.all {
-        val variant = this
-        variant.outputs
-            .map { it as com.android.build.gradle.internal.api.BaseVariantOutputImpl }
-            .forEach { output ->
-                val outputFileName = "SimpleTune-${variant.versionName}-${variant.baseName}.apk"
-                output.outputFileName = outputFileName
-            }
-    }
-
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_21
@@ -125,11 +115,8 @@ android {
         disable += "MissingTranslation"
         disable += "ImpliedQuantity"
         disable += "ByteOrderMark"
-    }
-
-    sourceSets {
-        getByName("main") {
-            java.setSrcDirs(listOf("src/main/java"))
+        toolchain {
+            languageVersion.set(JavaLanguageVersion.of(21))
         }
     }
 
@@ -145,6 +132,17 @@ tasks.withType<JavaCompile>().configureEach {
         javaCompiler.set(javaToolchains.compilerFor {
             languageVersion.set(JavaLanguageVersion.of(21))
         })
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val baseName = listOfNotNull(variant.flavorName, variant.buildType).joinToString("-")
+        variant.outputs.forEach { output ->
+            (output as? com.android.build.api.variant.impl.VariantOutputImpl)?.outputFileName?.set(
+                output.versionName.map { "SimpleTune-$it-$baseName.apk" }
+            )
+        }
     }
 }
 

@@ -6,17 +6,25 @@ plugins {
     alias(libs.plugins.kotlin.ksp) apply false
 }
 
-buildscript {
-    val isFullBuild by extra {
-        gradle.startParameter.taskNames.none { task -> task.contains("foss", ignoreCase = true) }
-    }
-}
-
 tasks.register<Delete>("Clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
 subprojects {
+    if (name == "taglib") {
+        pluginManager.withPlugin("com.android.library") {
+            extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+                publishing {
+                    singleVariant("release") {}
+                }
+                lint {
+                    toolchain {
+                        languageVersion.set(JavaLanguageVersion.of(21))
+                    }
+                }
+            }
+        }
+    }
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
             if (project.findProperty("enableComposeCompilerReports") == "true") {

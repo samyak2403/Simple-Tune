@@ -12,11 +12,11 @@ data class QueueEntity(
     var title: String,
     var shuffled: Boolean = false,
     var queuePos: Int = -1, // position of current song
-    @ColumnInfo(name = "index", defaultValue = 0.toString())
+    @ColumnInfo(name = "index", defaultValue = "0")
     val index: Int, // order of queue
     val playlistId: String? = null,
 ) {
     companion object {
-        fun generateQueueId() = RandomStringUtils.random(8, false, true).toLong()
+        fun generateQueueId() = RandomStringUtils.insecure().next(8, false, true).toLong()
     }
 }
