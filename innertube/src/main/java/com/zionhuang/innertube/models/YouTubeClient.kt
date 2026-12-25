@@ -97,9 +97,9 @@ data class YouTubeClient(
 
         val ANDROID = YouTubeClient(
             clientName = "ANDROID",
-            clientVersion = "19.29.35",
+            clientVersion = "20.10.38",
             clientId = "3",
-            userAgent = "com.google.android.youtube/19.29.35 (Linux; U; Android 14) gzip",
+            userAgent = "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip",
             osVersion = "14",
         )
     }
